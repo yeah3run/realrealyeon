@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI 검사</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F7F4;--white:#fff;--text:#1A1A2E;--muted:#6B6B8A;--hint:#A0A0B8;
+  --border:#E4E4EE;--radius:14px;--radius-sm:9px;
+  --blue:#2563EB;--blue-l:#EFF6FF;--blue-m:#BFDBFE;
+  --green:#16A34A;--green-l:#F0FDF4;--green-m:#BBF7D0;
+  --red:#DC2626;--red-l:#FEF2F2;--red-m:#FECACA;
+  --amber:#D97706;--amber-l:#FFFBEB;--amber-m:#FDE68A;
+  --purple:#7C3AED;--purple-l:#F5F3FF;--purple-m:#DDD6FE;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:32px 16px 80px}
+.page-nav{max-width:700px;margin:0 auto 24px;display:flex;gap:6px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:6px}
+.nav-tab{flex:1;padding:10px;border:none;border-radius:calc(var(--radius) - 4px);background:transparent;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.18s}
+.nav-tab.active{background:var(--text);color:var(--white)}
+.nav-tab:hover:not(.active){background:var(--bg)}
+.page{display:none;max-width:700px;margin:0 auto}
+.page.active{display:block}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 28px;margin-bottom:16px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.section-title{font-size:16px;font-weight:700;color:var(--text)}
+.section-sub{font-size:13px;color:var(--muted);margin-top:2px}
+input,select,textarea{font-family:'Noto Sans KR',sans-serif}
+.form-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.03em;margin-bottom:4px;display:block}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);background:var(--white);outline:none;transition:border-color 0.15s}
+.form-input:focus{border-color:var(--blue)}
+.form-textarea{resize:vertical;min-height:56px;line-height:1.5}
+.form-row{display:flex;gap:10px;margin-bottom:10px}
+.form-col{flex:1;display:flex;flex-direction:column}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:0.04em}
+.badge-EI{background:var(--blue-l);color:#1D4ED8}
+.badge-SN{background:var(--purple-l);color:#6D28D9}
+.badge-TF{background:#F0FDFA;color:#0F766E}
+.badge-JP{background:var(--green-l);color:#15803D}
+.stats-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 12px;text-align:center}
+.stat-num{font-size:22px;font-weight:900}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase}
+.btn-toggle-form{padding:9px 16px;border:1px solid var(--blue);border-radius:var(--radius-sm);background:var(--blue-l);color:#1D4ED8;font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.15s;white-space:nowrap}
+.btn-toggle-form:hover{background:var(--blue-m)}
+.btn-add-q{width:100%;padding:12px;border:none;border-radius:var(--radius-sm);background:var(--blue);color:var(--white);font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;margin-top:4px}
+.btn-add-q:hover{background:#1D4ED8}
+.btn-add-q:disabled{background:var(--hint);cursor:not-allowed}
+.btn-icon-del{padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-size:12px;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-weight:500;transition:all 0.15s}
+.btn-icon-del:hover{border-color:var(--red);color:var(--red);background:var(--red-l)}
+.dim-block{border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:10px}
+.dim-block-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.warn-box{font-size:13px;color:var(--amber);font-weight:500;padding:8px 12px;background:var(--amber-l);border-radius:var(--radius-sm);border:1px solid var(--amber-m);margin-bottom:10px}
+.set-group{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;overflow:hidden}
+.set-group-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg);cursor:pointer;user-select:none}
+.set-group-body{display:none;padding:12px 16px;border-top:1px solid var(--border)}
+.set-group-body.open{display:block}
+.set-q-item{padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;background:var(--white)}
+.set-q-text{font-size:14px;font-weight:500;color:var(--text);line-height:1.4;margin:6px 0}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.choice-pill{background:var(--bg);border-radius:6px;padding:8px 10px}
+.choice-pill-lbl{font-size:10px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px}
+.choice-pill-val{font-size:13px;color:var(--text);line-height:1.4}
+.choice-pill-type{font-size:11px;font-weight:700;margin-top:3px}
+.type-E{color:#1D4ED8}.type-I{color:#7C3AED}.type-S{color:#D97706}.type-N{color:#9333EA}
+.type-T{color:#0F766E}.type-F{color:#DB2777}.type-J{color:#16A34A}.type-P{color:#EA580C}
+.quiz-wrap{max-width:600px;margin:0 auto}
+.prog-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--hint);margin-bottom:6px}
+.prog-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:24px}
+.prog-fill{height:5px;border-radius:3px;background:var(--text);transition:width 0.4s cubic-bezier(0.4,0,0.2,1)}
+.q-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 28px;animation:fadeUp 0.25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.q-card-num{font-size:11px;color:var(--hint);font-weight:600;margin-bottom:6px;letter-spacing:0.05em;text-transform:uppercase}
+.q-card-text{font-size:18px;font-weight:700;color:var(--text);margin-bottom:24px;line-height:1.55}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice-btn{display:flex;align-items:flex-start;gap:12px;padding:15px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--white);text-align:left;width:100%;font-family:'Noto Sans KR',sans-serif;transition:all 0.15s}
+.choice-btn:hover{border-color:var(--hint);background:var(--bg)}
+.choice-btn.sel{border-color:var(--blue);background:var(--blue-l)}
+.choice-circle{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;background:var(--bg);border:1px solid var(--border);color:var(--muted)}
+.choice-btn.sel .choice-circle{background:var(--blue-m);border-color:var(--blue-m);color:#1D4ED8}
+.choice-btn-text{font-size:15px;color:var(--text);line-height:1.55}
+.q-nav{display:flex;justify-content:space-between;margin-top:16px}
+.btn-back{padding:10px 18px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.15s}
+.btn-back:hover{border-color:var(--muted);color:var(--text)}
+.btn-back:disabled{opacity:0;pointer-events:none}
+.btn-next{padding:11px 24px;border:none;border-radius:var(--radius-sm);background:var(--text);color:var(--white);font-size:15px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.15s}
+.btn-next:hover{opacity:0.85}
+.btn-next:disabled{background:var(--border);color:var(--hint);cursor:not-allowed}
+.result-hero{border-radius:var(--radius);padding:36px 28px;text-align:center;margin-bottom:16px;color:white}
+.result-type{font-size:60px;font-weight:900;letter-spacing:0.05em;line-height:1;margin-bottom:8px}
+.result-name{font-size:19px;font-weight:700;opacity:0.92}
+.pct-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pct-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px}
+.pct-card-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.pct-bar-track{height:22px;background:var(--border);border-radius:4px;overflow:hidden;display:flex}
+.pct-bar-a{height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;transition:width 0.8s cubic-bezier(0.4,0,0.2,1);border-radius:4px 0 0 4px;min-width:0}
+.pct-bar-b{flex:1;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;border-radius:0 4px 4px 4px}
+.pct-legends{display:flex;justify-content:space-between;margin-top:6px}
+.pct-leg{font-size:12px;font-weight:700}
+.btn-retry{width:100%;margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.15s}
+.btn-retry:hover{border-color:var(--text);color:var(--text)}
+.btn-start-test{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);background:var(--text);color:var(--white);font-size:16px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.15s}
+.btn-start-test:hover{opacity:0.85}
+.btn-start-test:disabled{background:var(--border);color:var(--hint);cursor:not-allowed}
+.top-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:4px}
+.top-type-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;text-align:center}
+.top-rank{font-size:18px;margin-bottom:4px}
+.top-type-label{font-size:26px;font-weight:900;margin-bottom:2px}
+.top-type-name{font-size:12px;color:var(--muted);margin-bottom:6px}
+.top-type-cnt{font-size:13px;font-weight:700;color:var(--text)}
+.type-dist-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.type-dist-label{font-size:13px;font-weight:700;width:52px;flex-shrink:0}
+.type-dist-track{flex:1;height:22px;background:var(--border);border-radius:4px;overflow:hidden}
+.type-dist-fill{height:22px;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:white;transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
+.type-dist-cnt{font-size:12px;color:var(--muted);width:36px;text-align:right;flex-shrink:0}
+.btn-clear{padding:8px 14px;border:1px solid var(--red-m);border-radius:var(--radius-sm);background:var(--red-l);color:var(--red);font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.btn-clear:hover{background:var(--red-m)}
+.no-data{text-align:center;padding:48px 24px;color:var(--hint);font-size:14px;line-height:1.7}
+.pw-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(2px)}
+.pw-modal{background:var(--white);border-radius:var(--radius);padding:28px;width:min(360px,90vw);box-shadow:0 8px 40px rgba(0,0,0,0.18)}
+.pw-modal h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.pw-modal p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.pw-input-row{display:flex;gap:8px;margin-bottom:8px}
+.pw-input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:'Noto Sans KR',sans-serif;outline:none;transition:border-color 0.15s}
+.pw-input:focus{border-color:var(--blue)}
+.pw-input.err{border-color:var(--red)}
+.pw-btn{padding:10px 16px;border:none;border-radius:var(--radius-sm);background:var(--text);color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;white-space:nowrap}
+.pw-btn:hover{opacity:0.85}
+.pw-cancel{width:100%;padding:9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--muted);font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.pw-cancel:hover{color:var(--text);border-color:var(--text)}
+.pw-err-msg{font-size:12px;color:var(--red);font-weight:500;margin-bottom:8px;display:none}
+.lock-btn{padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-size:12px;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-weight:500;transition:all 0.15s;display:flex;align-items:center;gap:4px}
+.lock-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.refresh-btn{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.15s}
+.refresh-btn:hover{border-color:var(--text);color:var(--text)}
+@media(max-width:520px){
+  .card{padding:18px 16px}.stats-row{grid-template-columns:repeat(3,1fr)}
+  .pct-grid,.top-types{grid-template-columns:1fr}.form-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- 비밀번호 확인 모달 -->
+<div class="pw-modal-bg" id="pw-modal-bg" style="display:none" onclick="closePwModal(event)">
+  <div class="pw-modal" onclick="event.stopPropagation()">
+    <h3>🔒 질문 내용 확인</h3>
+    <p>비밀번호를 입력하면 질문 내용을 볼 수 있어요.</p>
+    <div class="pw-input-row">
+      <input class="pw-input" type="password" id="pw-input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')confirmPw()">
+      <button class="pw-btn" onclick="confirmPw()">확인</button>
+    </div>
+    <div class="pw-err-msg" id="pw-err">비밀번호가 틀렸어요.</div>
+    <button class="pw-cancel" onclick="document.getElementById('pw-modal-bg').style.display='none'">취소</button>
+  </div>
+</div>
+
+<!-- 비밀번호 변경 모달 -->
+<div class="pw-modal-bg" id="pw-set-modal-bg" style="display:none" onclick="closePwSetModal(event)">
+  <div class="pw-modal" onclick="event.stopPropagation()">
+    <h3>🔑 비밀번호 변경</h3>
+    <p>현재 비밀번호를 확인한 후 새 비밀번호로 변경합니다.<br>새 비밀번호를 비워두면 잠금이 해제됩니다.</p>
+    <label class="form-label">현재 비밀번호</label>
+    <div class="pw-input-row" style="margin-bottom:4px">
+      <input class="pw-input" type="password" id="pw-cur-input" placeholder="현재 비밀번호" onkeydown="if(event.key==='Enter')document.getElementById('pw-new-input').focus()">
+    </div>
+    <div class="pw-err-msg" id="pw-cur-err" style="margin-bottom:8px">현재 비밀번호가 틀렸어요.</div>
+    <label class="form-label">새 비밀번호</label>
+    <div class="pw-input-row">
+      <input class="pw-input" type="password" id="pw-new-input" placeholder="새 비밀번호 (비우면 잠금 해제)" onkeydown="if(event.key==='Enter')savePw()">
+      <button class="pw-btn" onclick="savePw()">저장</button>
+    </div>
+    <button class="pw-cancel" style="margin-top:8px" onclick="document.getElementById('pw-set-modal-bg').style.display='none'">취소</button>
+  </div>
+</div>
+
+<div class="page-nav">
+  <button class="nav-tab active" id="tab-builder" onclick="switchTab('builder')">✏️ 질문 편집</button>
+  <button class="nav-tab" id="tab-test" onclick="switchTab('test')">🧠 검사</button>
+  <button class="nav-tab" id="tab-analytics" onclick="switchTab('analytics')">📊 분석</button>
+</div>
+
+<!-- ═══ BUILDER ═══ -->
+<div class="page active" id="page-builder">
+  <div style="margin-bottom:20px">
+    <h2 style="font-size:22px;font-weight:900;margin-bottom:6px">MBTI 질문 편집</h2>
+    <p style="font-size:14px;color:var(--muted);line-height:1.6">조(set) 번호별로 E·I / S·N / T·F / J·P 4개 질문을 한 번에 추가합니다.<br>질문은 Firebase에 저장되어 모든 기기에서 공유됩니다.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">전체</div></div>
+    <div class="stat"><div class="stat-num" id="stat-ei" style="color:#1D4ED8">0</div><div class="stat-lbl">E·I</div></div>
+    <div class="stat"><div class="stat-num" id="stat-sn" style="color:#6D28D9">0</div><div class="stat-lbl">S·N</div></div>
+    <div class="stat"><div class="stat-num" id="stat-tf" style="color:#0F766E">0</div><div class="stat-lbl">T·F</div></div>
+    <div class="stat"><div class="stat-num" id="stat-jp" style="color:#16A34A">0</div><div class="stat-lbl">J·P</div></div>
+  </div>
+  <div class="card">
+    <div class="section-head">
+      <div><div class="section-title">질문 목록</div><div class="section-sub" id="set-count-label">등록된 조: 0개</div></div>
+      <div style="display:flex;gap:8px">
+        <button class="lock-btn" id="pw-set-btn" onclick="openPwSetModal()">
+          <span id="pw-set-icon">🔒</span><span id="pw-set-label">잠금 변경</span>
+        </button>
+        <button class="btn-toggle-form" id="btn-toggle" onclick="toggleForm()">+ 조 추가</button>
+      </div>
+    </div>
+    <div id="q-list"></div>
+    <div id="empty-msg" style="text-align:center;padding:32px;color:var(--hint);font-size:14px">아직 질문이 없어요. 오른쪽 버튼으로 조를 추가해보세요!</div>
+  </div>
+  <div class="card" id="add-form-wrap" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:700">새 조(set) 추가</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <label class="form-label" style="margin:0;white-space:nowrap">조 번호</label>
+        <input type="number" class="form-input" id="f-set-num" min="1" placeholder="1" style="width:72px;padding:7px 10px">
+      </div>
+    </div>
+    <div class="dim-block">
+      <div class="dim-block-head"><span class="badge badge-EI">E · I</span><span style="font-size:13px;color:var(--muted)">외향 / 내향</span></div>
+      <div class="form-row" style="margin-bottom:8px"><div class="form-col"><label class="form-label">질문</label><textarea class="form-input form-textarea" id="ei-q" placeholder="예) 주말에 에너지를 충전하는 방법은?"></textarea></div></div>
+      <div class="form-row">
+        <div class="form-col"><label class="form-label">A 선택지 <span style="color:#1D4ED8;font-weight:700">(E — 외향)</span></label><textarea class="form-input form-textarea" id="ei-a"></textarea></div>
+        <div class="form-col"><label class="form-label">B 선택지 <span style="color:#6D28D9;font-weight:700">(I — 내향)</span></label><textarea class="form-input form-textarea" id="ei-b"></textarea></div>
+      </div>
+    </div>
+    <div class="dim-block">
+      <div class="dim-block-head"><span class="badge badge-SN">S · N</span><span style="font-size:13px;color:var(--muted)">감각 / 직관</span></div>
+      <div class="form-row" style="margin-bottom:8px"><div class="form-col"><label class="form-label">질문</label><textarea class="form-input form-textarea" id="sn-q" placeholder="예) 새로운 것을 배울 때 나는?"></textarea></div></div>
+      <div class="form-row">
+        <div class="form-col"><label class="form-label">A 선택지 <span style="color:#D97706;font-weight:700">(S — 감각)</span></label><textarea class="form-input form-textarea" id="sn-a"></textarea></div>
+        <div class="form-col"><label class="form-label">B 선택지 <span style="color:#7C3AED;font-weight:700">(N — 직관)</span></label><textarea class="form-input form-textarea" id="sn-b"></textarea></div>
+      </div>
+    </div>
+    <div class="dim-block">
+      <div class="dim-block-head"><span class="badge badge-TF">T · F</span><span style="font-size:13px;color:var(--muted)">사고 / 감정</span></div>
+      <div class="form-row" style="margin-bottom:8px"><div class="form-col"><label class="form-label">질문</label><textarea class="form-input form-textarea" id="tf-q" placeholder="예) 친구가 고민을 털어놓을 때 나는?"></textarea></div></div>
+      <div class="form-row">
+        <div class="form-col"><label class="form-label">A 선택지 <span style="color:#0F766E;font-weight:700">(T — 사고)</span></label><textarea class="form-input form-textarea" id="tf-a"></textarea></div>
+        <div class="form-col"><label class="form-label">B 선택지 <span style="color:#DB2777;font-weight:700">(F — 감정)</span></label><textarea class="form-input form-textarea" id="tf-b"></textarea></div>
+      </div>
+    </div>
+    <div class="dim-block">
+      <div class="dim-block-head"><span class="badge badge-JP">J · P</span><span style="font-size:13px;color:var(--muted)">판단 / 인식</span></div>
+      <div class="form-row" style="margin-bottom:8px"><div class="form-col"><label class="form-label">질문</label><textarea class="form-input form-textarea" id="jp-q" placeholder="예) 여행 계획을 세울 때 나는?"></textarea></div></div>
+      <div class="form-row">
+        <div class="form-col"><label class="form-label">A 선택지 <span style="color:#16A34A;font-weight:700">(J — 판단)</span></label><textarea class="form-input form-textarea" id="jp-a"></textarea></div>
+        <div class="form-col"><label class="form-label">B 선택지 <span style="color:#EA580C;font-weight:700">(P — 인식)</span></label><textarea class="form-input form-textarea" id="jp-b"></textarea></div>
+      </div>
+    </div>
+    <div id="form-error" class="warn-box" style="display:none"></div>
+    <button class="btn-add-q" id="btn-add-q" onclick="addSet()">조 저장하기 (4개 질문 한 번에 추가)</button>
+  </div>
+</div>
+
+<!-- ═══ TEST ═══ -->
+<div class="page" id="page-test">
+  <div class="quiz-wrap">
+    <div id="test-intro">
+      <div class="card" style="text-align:center;padding:44px 32px">
+        <div style="font-size:48px;margin-bottom:16px">🧠</div>
+        <h2 style="font-size:22px;font-weight:900;margin-bottom:8px">MBTI 성격 유형 검사</h2>
+        <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:28px" id="intro-desc">각 질문에서 나와 더 가까운 쪽을 선택해 주세요.</p>
+        <button class="btn-start-test" id="btn-start-test" onclick="startTest()">검사 시작</button>
+      </div>
+    </div>
+    <div id="test-quiz" style="display:none">
+      <div class="prog-meta"><span id="q-prog-txt">1 / 0</span><span id="q-pct-txt">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="q-prog-fill"></div></div>
+      <div class="q-card">
+        <div class="q-card-num" id="q-card-num">질문 1</div>
+        <div class="q-card-text" id="q-card-text"></div>
+        <div class="choices">
+          <button class="choice-btn" id="c-A" onclick="selectChoice('A')">
+            <div class="choice-circle">A</div>
+            <div class="choice-btn-text" id="c-A-text"></div>
+          </button>
+          <button class="choice-btn" id="c-B" onclick="selectChoice('B')">
+            <div class="choice-circle">B</div>
+            <div class="choice-btn-text" id="c-B-text"></div>
+          </button>
+        </div>
+      </div>
+      <div class="q-nav">
+        <button class="btn-back" id="btn-back" onclick="prevQ()">이전</button>
+        <button class="btn-next" id="btn-next" onclick="nextQ()" disabled>다음</button>
+      </div>
+    </div>
+    <div id="test-result" style="display:none">
+      <div class="result-hero" id="result-hero">
+        <div class="result-type" id="r-type">INFJ</div>
+        <div class="result-name" id="r-name"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">나의 척도별 비율</div>
+        <div class="pct-grid">
+          <div class="pct-card">
+            <div class="pct-card-label">E 외향 vs I 내향</div>
+            <div class="pct-bar-track"><div class="pct-bar-a" id="b-E" style="background:#3B82F6"></div><div class="pct-bar-b" id="b-I" style="background:#8B5CF6"></div></div>
+            <div class="pct-legends"><span class="pct-leg" style="color:#2563EB" id="pct-E">E 0%</span><span class="pct-leg" style="color:#7C3AED" id="pct-I">I 0%</span></div>
+          </div>
+          <div class="pct-card">
+            <div class="pct-card-label">S 감각 vs N 직관</div>
+            <div class="pct-bar-track"><div class="pct-bar-a" id="b-S" style="background:#F59E0B"></div><div class="pct-bar-b" id="b-N" style="background:#A78BFA"></div></div>
+            <div class="pct-legends"><span class="pct-leg" style="color:#D97706" id="pct-S">S 0%</span><span class="pct-leg" style="color:#7C3AED" id="pct-N">N 0%</span></div>
+          </div>
+          <div class="pct-card">
+            <div class="pct-card-label">T 사고 vs F 감정</div>
+            <div class="pct-bar-track"><div class="pct-bar-a" id="b-T" style="background:#14B8A6"></div><div class="pct-bar-b" id="b-F" style="background:#F472B6"></div></div>
+            <div class="pct-legends"><span class="pct-leg" style="color:#0D9488" id="pct-T">T 0%</span><span class="pct-leg" style="color:#DB2777" id="pct-F">F 0%</span></div>
+          </div>
+          <div class="pct-card">
+            <div class="pct-card-label">J 판단 vs P 인식</div>
+            <div class="pct-bar-track"><div class="pct-bar-a" id="b-J" style="background:#22C55E"></div><div class="pct-bar-b" id="b-P" style="background:#FB923C"></div></div>
+            <div class="pct-legends"><span class="pct-leg" style="color:#16A34A" id="pct-J">J 0%</span><span class="pct-leg" style="color:#EA580C" id="pct-P">P 0%</span></div>
+          </div>
+        </div>
+        <button class="btn-retry" onclick="retryTest()">다시 검사하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ANALYTICS ═══ -->
+<div class="page" id="page-analytics">
+  <div style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <h2 style="font-size:22px;font-weight:900;margin-bottom:4px">검사 결과 분석</h2>
+      <p style="font-size:14px;color:var(--muted)" id="ana-sub">검사를 완료한 사람들의 유형 분포를 분석합니다.</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="refresh-btn" onclick="refreshAnalytics()">🔄 새로고침</button>
+      <button class="btn-clear" id="btn-clear" onclick="clearResults()" style="display:none">초기화</button>
+    </div>
+  </div>
+  <div id="ana-no-data" class="card no-data">아직 검사 결과가 없어요.<br>검사 탭에서 검사를 완료하면 여기에 분석이 표시됩니다.</div>
+  <div id="ana-content" style="display:none">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px" id="ana-dim-cards"></div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:16px">🏆 가장 많이 나온 유형</div>
+      <div class="top-types" id="ana-top-types"></div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:16px">전체 유형 분포</div>
+      <div id="ana-type-dist"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.1/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBH0mctMT4GH-K7UL0Uux86-cHOPpuM55c",
+  authDomain: "realmbti-8ca58.firebaseapp.com",
+  projectId: "realmbti-8ca58",
+  storageBucket: "realmbti-8ca58.firebasestorage.app",
+  messagingSenderId: "719080837640",
+  appId: "1:719080837640:web:992b7152786148c616b7bd",
+  measurementId: "G-CSCF1F3L13"
+};
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+const HERO={INTJ:'#1A1A2E',INTP:'#16213E',ENTJ:'#0F3460',ENTP:'#533483',INFJ:'#4A235A',INFP:'#6B2D8B',ENFJ:'#C0392B',ENFP:'#E74C3C',ISTJ:'#1B4F72',ISFJ:'#1A5276',ESTJ:'#154360',ESFJ:'#0E6655',ISTP:'#145A32',ISFP:'#186A3B',ESTP:'#7D6608',ESFP:'#B7950B'};
+const NAMES={INTJ:'전략가',INTP:'논리술사',ENTJ:'통솔자',ENTP:'변론가',INFJ:'선의의 옹호자',INFP:'중재자',ENFJ:'선도자',ENFP:'활동가',ISTJ:'현실주의자',ISFJ:'수호자',ESTJ:'경영자',ESFJ:'집정관',ISTP:'장인',ISFP:'모험가',ESTP:'사업가',ESFP:'연예인'};
+let questions=[], results=[], testAnswers=[], shuffledQs=[], testCur=0, formOpen=false;
+
+function showLoading(on){
+  let el=document.getElementById('loading-overlay');
+  if(!el){el=document.createElement('div');el.id='loading-overlay';el.style.cssText='position:fixed;inset:0;background:rgba(248,247,244,0.88);display:flex;align-items:center;justify-content:center;z-index:9999;font-size:15px;font-weight:600;color:#6B6B8A;font-family:Noto Sans KR,sans-serif;';el.innerHTML='<div style="text-align:center"><div style="font-size:32px;margin-bottom:12px">⏳</div>데이터 불러오는 중...</div>';document.body.appendChild(el);}
+  el.style.display=on?'flex':'none';
+}
+
+async function loadData(){
+  showLoading(true);
+  try{
+    const qSnap=await getDocs(collection(db,'questions'));
+    questions=[];qSnap.forEach(d=>questions.push({...d.data(),_id:d.id}));
+    questions.sort((a,b)=>a.setNum-b.setNum);
+    const rSnap=await getDocs(collection(db,'results'));
+    results=[];rSnap.forEach(d=>results.push({...d.data(),_id:d.id}));
+  }catch(e){console.error('로드 실패:',e);alert('데이터 로드에 실패했어요. Firebase 설정을 확인해주세요.');}
+  showLoading(false);
+  renderQList();
+  if(!localStorage.getItem('mbti_pw'))localStorage.setItem('mbti_pw','1022');
+  updatePwBtn();
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+function updateStats(){
+  const sets=[...new Set(questions.map(q=>q.setNum))].length;
+  document.getElementById('stat-total').textContent=questions.length;
+  document.getElementById('stat-ei').textContent=questions.filter(q=>q.dim==='EI').length;
+  document.getElementById('stat-sn').textContent=questions.filter(q=>q.dim==='SN').length;
+  document.getElementById('stat-tf').textContent=questions.filter(q=>q.dim==='TF').length;
+  document.getElementById('stat-jp').textContent=questions.filter(q=>q.dim==='JP').length;
+  document.getElementById('set-count-label').textContent='등록된 조: '+sets+'개';
+}
+
+function renderQList(){
+  updateStats();
+  const list=document.getElementById('q-list'),empty=document.getElementById('empty-msg');
+  if(!questions.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  const sets=[...new Set(questions.map(q=>q.setNum))].sort((a,b)=>a-b);
+  list.innerHTML=sets.map(sn=>{
+    const qs=questions.filter(q=>q.setNum===sn);
+    const inner=qs.map(q=>`<div class="set-q-item">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge badge-${q.dim}">${q.dim}</span></div>
+      <div class="set-q-text">${esc(q.q)}</div>
+      <div class="choice-grid">
+        <div class="choice-pill"><div class="choice-pill-lbl">A 선택지</div><div class="choice-pill-val">${esc(q.A.text)}</div><div class="choice-pill-type type-${q.A.type}">${q.A.type}</div></div>
+        <div class="choice-pill"><div class="choice-pill-lbl">B 선택지</div><div class="choice-pill-val">${esc(q.B.text)}</div><div class="choice-pill-type type-${q.B.type}">${q.B.type}</div></div>
+      </div></div>`).join('');
+    return `<div class="set-group">
+      <div class="set-group-head" onclick="window._toggleSet(${sn})">
+        <div><strong style="font-size:13px">${sn}조</strong><span style="font-size:12px;color:var(--muted);margin-left:8px">질문 ${qs.length}개</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:var(--hint)" id="arr-${sn}">🔒</span>
+          <button class="btn-icon-del" onclick="event.stopPropagation();window._deleteSet(${sn})">✕ 삭제</button>
+        </div>
+      </div>
+      <div class="set-group-body" id="sb-${sn}">${inner}</div>
+    </div>`;
+  }).join('');
+}
+
+window._toggleSet=function(sn){
+  const pw=localStorage.getItem('mbti_pw')||'';
+  if(!pw){revealSet(sn);}else{openPwModal(sn);}
+};
+
+function revealSet(sn){
+  const b=document.getElementById('sb-'+sn),isOpen=b.classList.toggle('open');
+  const a=document.getElementById('arr-'+sn);if(a)a.textContent=isOpen?'▲ 닫기':'🔒';
+}
+
+let pwTargetSn=null;
+function openPwModal(sn){
+  pwTargetSn=sn;
+  document.getElementById('pw-input').value='';
+  document.getElementById('pw-err').style.display='none';
+  document.getElementById('pw-input').classList.remove('err');
+  document.getElementById('pw-modal-bg').style.display='flex';
+  setTimeout(()=>document.getElementById('pw-input').focus(),80);
+}
+window.closePwModal=function(e){if(e&&e.target!==document.getElementById('pw-modal-bg'))return;document.getElementById('pw-modal-bg').style.display='none';};
+window.confirmPw=function(){
+  const val=document.getElementById('pw-input').value,stored=localStorage.getItem('mbti_pw')||'';
+  if(val===stored){document.getElementById('pw-modal-bg').style.display='none';revealSet(pwTargetSn);}
+  else{document.getElementById('pw-err').style.display='block';document.getElementById('pw-input').classList.add('err');document.getElementById('pw-input').focus();}
+};
+
+window.openPwSetModal=function(){
+  document.getElementById('pw-cur-input').value='';document.getElementById('pw-new-input').value='';
+  document.getElementById('pw-cur-err').style.display='none';document.getElementById('pw-cur-input').classList.remove('err');
+  document.getElementById('pw-set-modal-bg').style.display='flex';
+  setTimeout(()=>document.getElementById('pw-cur-input').focus(),80);
+};
+window.closePwSetModal=function(e){if(e&&e.target!==document.getElementById('pw-set-modal-bg'))return;document.getElementById('pw-set-modal-bg').style.display='none';};
+window.savePw=function(){
+  const cur=document.getElementById('pw-cur-input').value,stored=localStorage.getItem('mbti_pw')||'';
+  if(cur!==stored){document.getElementById('pw-cur-err').style.display='block';document.getElementById('pw-cur-input').classList.add('err');document.getElementById('pw-cur-input').focus();return;}
+  const newPw=document.getElementById('pw-new-input').value.trim();
+  localStorage.setItem('mbti_pw',newPw);document.getElementById('pw-set-modal-bg').style.display='none';updatePwBtn();
+  document.querySelectorAll('.set-group-body.open').forEach(b=>{b.classList.remove('open');const sn=b.id.replace('sb-','');const a=document.getElementById('arr-'+sn);if(a)a.textContent='🔒';});
+  alert(newPw?'비밀번호가 변경되었어요.':'잠금이 해제되었어요.');
+};
+
+function updatePwBtn(){
+  const pw=localStorage.getItem('mbti_pw')||'';
+  document.getElementById('pw-set-icon').textContent=pw?'🔒':'🔓';
+  document.getElementById('pw-set-label').textContent=pw?'잠금 변경':'잠금 설정';
+}
+
+window.toggleForm=function(){
+  formOpen=!formOpen;
+  document.getElementById('add-form-wrap').style.display=formOpen?'block':'none';
+  document.getElementById('btn-toggle').textContent=formOpen?'✕ 닫기':'+ 조 추가';
+  if(formOpen){const used=[...new Set(questions.map(q=>q.setNum))];let n=1;while(used.includes(n))n++;document.getElementById('f-set-num').value=n;}
+};
+
+window.addSet=async function(){
+  const sn=parseInt(document.getElementById('f-set-num').value);
+  const err=document.getElementById('form-error');err.style.display='none';
+  if(!sn||sn<1){err.style.display='block';err.textContent='조 번호를 올바르게 입력해주세요.';return;}
+  const used=[...new Set(questions.map(q=>q.setNum))];
+  if(used.includes(sn)){err.style.display='block';err.textContent=`${sn}조는 이미 등록되어 있어요.`;return;}
+  const dims=[
+    {dim:'EI',qId:'ei-q',aId:'ei-a',bId:'ei-b',aT:'E',bT:'I'},
+    {dim:'SN',qId:'sn-q',aId:'sn-a',bId:'sn-b',aT:'S',bT:'N'},
+    {dim:'TF',qId:'tf-q',aId:'tf-a',bId:'tf-b',aT:'T',bT:'F'},
+    {dim:'JP',qId:'jp-q',aId:'jp-a',bId:'jp-b',aT:'J',bT:'P'},
+  ];
+  for(const d of dims){
+    if(!document.getElementById(d.qId).value.trim()||!document.getElementById(d.aId).value.trim()||!document.getElementById(d.bId).value.trim()){
+      err.style.display='block';err.textContent=`${d.dim} 척도의 질문과 선택지를 모두 입력해주세요.`;return;
+    }
+  }
+  const btn=document.getElementById('btn-add-q');btn.disabled=true;btn.textContent='저장 중...';
+  try{
+    for(const d of dims){
+      const q={setNum:sn,dim:d.dim,q:document.getElementById(d.qId).value.trim(),A:{text:document.getElementById(d.aId).value.trim(),type:d.aT},B:{text:document.getElementById(d.bId).value.trim(),type:d.bT}};
+      const ref=await addDoc(collection(db,'questions'),q);q._id=ref.id;questions.push(q);
+    }
+    renderQList();
+    ['ei-q','ei-a','ei-b','sn-q','sn-a','sn-b','tf-q','tf-a','tf-b','jp-q','jp-a','jp-b'].forEach(id=>document.getElementById(id).value='');
+    window.toggleForm();
+  }catch(e){console.error(e);alert('저장에 실패했어요.');}
+  btn.disabled=false;btn.textContent='조 저장하기 (4개 질문 한 번에 추가)';
+};
+
+window._deleteSet=async function(sn){
+  if(!confirm(`${sn}조 질문 4개를 모두 삭제할까요?`))return;
+  const toDelete=questions.filter(q=>q.setNum===sn&&q._id);
+  try{await Promise.all(toDelete.map(q=>deleteDoc(doc(db,'questions',q._id))));}catch(e){console.error(e);alert('삭제에 실패했어요.');return;}
+  questions=questions.filter(q=>q.setNum!==sn);renderQList();
+};
+
+window.switchTab=function(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='test'){
+    document.getElementById('intro-desc').textContent=questions.length>0?`총 ${questions.length}개의 질문이 준비되어 있어요.`:'먼저 질문 편집 탭에서 질문을 추가해주세요.';
+    document.getElementById('btn-start-test').disabled=questions.length===0;
+    document.getElementById('test-intro').style.display='block';
+    document.getElementById('test-quiz').style.display='none';
+    document.getElementById('test-result').style.display='none';
+  }
+  if(tab==='analytics')renderAnalytics();
+};
+
+window.startTest=function(){
+  if(!questions.length)return;
+  shuffledQs=shuffle(questions).map(q=>({...q,_flip:Math.random()<0.5}));
+  testAnswers=Array(shuffledQs.length).fill(null);testCur=0;
+  document.getElementById('test-intro').style.display='none';
+  document.getElementById('test-quiz').style.display='block';
+  renderQ(0);
+};
+
+function renderQ(i){
+  const q=shuffledQs[i],total=shuffledQs.length,pct=Math.round(i/total*100);
+  document.getElementById('q-prog-txt').textContent=(i+1)+' / '+total;
+  document.getElementById('q-pct-txt').textContent=pct+'%';
+  document.getElementById('q-prog-fill').style.width=pct+'%';
+  document.getElementById('q-card-num').textContent='질문 '+(i+1);
+  document.getElementById('q-card-text').textContent=q.q;
+  document.getElementById('c-A-text').textContent=q._flip?q.B.text:q.A.text;
+  document.getElementById('c-B-text').textContent=q._flip?q.A.text:q.B.text;
+  document.getElementById('c-A').className='choice-btn'+(testAnswers[i]==='A'?' sel':'');
+  document.getElementById('c-B').className='choice-btn'+(testAnswers[i]==='B'?' sel':'');
+  document.getElementById('btn-back').disabled=i===0;
+  document.getElementById('btn-next').disabled=testAnswers[i]===null;
+  document.getElementById('btn-next').textContent=i===total-1?'결과 보기':'다음';
+}
+
+window.selectChoice=function(ch){testAnswers[testCur]=ch;document.getElementById('c-A').className='choice-btn'+(ch==='A'?' sel':'');document.getElementById('c-B').className='choice-btn'+(ch==='B'?' sel':'');document.getElementById('btn-next').disabled=false;};
+window.prevQ=function(){if(testCur>0){testCur--;renderQ(testCur);}};
+window.nextQ=function(){if(testAnswers[testCur]===null)return;if(testCur<shuffledQs.length-1){testCur++;renderQ(testCur);}else showResult();};
+
+async function showResult(){
+  const scores={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  testAnswers.forEach((ans,i)=>{const q=shuffledQs[i];const t=q._flip?(ans==='A'?q.B.type:q.A.type):(ans==='A'?q.A.type:q.B.type);scores[t]++;});
+  const qEI=shuffledQs.filter(q=>q.dim==='EI').length||1,qSN=shuffledQs.filter(q=>q.dim==='SN').length||1,qTF=shuffledQs.filter(q=>q.dim==='TF').length||1,qJP=shuffledQs.filter(q=>q.dim==='JP').length||1;
+  const Ep=Math.round(scores.E/qEI*100),Ip=100-Ep,Sp=Math.round(scores.S/qSN*100),Np=100-Sp,Tp=Math.round(scores.T/qTF*100),Fp=100-Tp,Jp=Math.round(scores.J/qJP*100),Pp=100-Jp;
+  const type=(scores.E>=scores.I?'E':'I')+(scores.S>=scores.N?'S':'N')+(scores.T>=scores.F?'T':'F')+(scores.J>=scores.P?'J':'P');
+  try{await addDoc(collection(db,'results'),{type,Ep,Ip,Sp,Np,Tp,Fp,Jp,Pp,ts:Date.now()});}catch(e){console.error('결과 저장 실패:',e);}
+  results.push({type,Ep,Ip,Sp,Np,Tp,Fp,Jp,Pp});
+  document.getElementById('test-quiz').style.display='none';document.getElementById('test-result').style.display='block';
+  document.getElementById('r-type').textContent=type;document.getElementById('r-name').textContent=NAMES[type]||'';
+  document.getElementById('result-hero').style.background=HERO[type]||'#1A1A2E';
+  setTimeout(()=>{
+    document.getElementById('b-E').style.width=Ep+'%';document.getElementById('b-S').style.width=Sp+'%';document.getElementById('b-T').style.width=Tp+'%';document.getElementById('b-J').style.width=Jp+'%';
+    document.getElementById('pct-E').textContent='E '+Ep+'%';document.getElementById('pct-I').textContent='I '+Ip+'%';document.getElementById('pct-S').textContent='S '+Sp+'%';document.getElementById('pct-N').textContent='N '+Np+'%';
+    document.getElementById('pct-T').textContent='T '+Tp+'%';document.getElementById('pct-F').textContent='F '+Fp+'%';document.getElementById('pct-J').textContent='J '+Jp+'%';document.getElementById('pct-P').textContent='P '+Pp+'%';
+  },200);
+}
+window.retryTest=function(){document.getElementById('test-result').style.display='none';document.getElementById('test-intro').style.display='block';};
+
+window.refreshAnalytics=async function(){
+  showLoading(true);
+  try{const rSnap=await getDocs(collection(db,'results'));results=[];rSnap.forEach(d=>results.push({...d.data(),_id:d.id}));}catch(e){console.error(e);}
+  showLoading(false);renderAnalytics();
+};
+
+function renderAnalytics(){
+  const noData=document.getElementById('ana-no-data'),content=document.getElementById('ana-content'),clearBtn=document.getElementById('btn-clear');
+  if(!results.length){noData.style.display='block';content.style.display='none';clearBtn.style.display='none';return;}
+  noData.style.display='none';content.style.display='block';clearBtn.style.display='block';
+  const total=results.length;document.getElementById('ana-sub').textContent=`총 ${total}명이 검사를 완료했습니다.`;
+  const E=results.filter(r=>r.type&&r.type[0]==='E').length,I=total-E,S=results.filter(r=>r.type&&r.type[1]==='S').length,N=total-S,T=results.filter(r=>r.type&&r.type[2]==='T').length,F=total-T,J=results.filter(r=>r.type&&r.type[3]==='J').length,P=total-J;
+  const dimData=[
+    {lbl:'외향 vs 내향',aCnt:E,bCnt:I,ac:'#3B82F6',bc:'#8B5CF6',aLabel:'E 외향',bLabel:'I 내향'},
+    {lbl:'감각 vs 직관',aCnt:S,bCnt:N,ac:'#F59E0B',bc:'#A78BFA',aLabel:'S 감각',bLabel:'N 직관'},
+    {lbl:'사고 vs 감정',aCnt:T,bCnt:F,ac:'#14B8A6',bc:'#F472B6',aLabel:'T 사고',bLabel:'F 감정'},
+    {lbl:'판단 vs 인식',aCnt:J,bCnt:P,ac:'#22C55E',bc:'#FB923C',aLabel:'J 판단',bLabel:'P 인식'},
+  ];
+  document.getElementById('ana-dim-cards').innerHTML=dimData.map(d=>{
+    const aPct=total>0?Math.round(d.aCnt/total*100):0,bPct=100-aPct;
+    return `<div class="card" style="margin-bottom:0;padding:18px 20px">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:14px">${d.lbl}</div>
+      <div style="display:flex;gap:10px;margin-bottom:10px">
+        <div style="flex:1;background:var(--bg);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1.5px solid ${d.ac}33">
+          <div style="font-size:28px;font-weight:900;color:${d.ac}">${d.aCnt}<span style="font-size:14px;font-weight:500;margin-left:2px">명</span></div>
+          <div style="font-size:12px;font-weight:700;color:${d.ac};margin-top:2px">${d.aLabel}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px">${aPct}%</div>
+        </div>
+        <div style="flex:1;background:var(--bg);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1.5px solid ${d.bc}33">
+          <div style="font-size:28px;font-weight:900;color:${d.bc}">${d.bCnt}<span style="font-size:14px;font-weight:500;margin-left:2px">명</span></div>
+          <div style="font-size:12px;font-weight:700;color:${d.bc};margin-top:2px">${d.bLabel}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px">${bPct}%</div>
+        </div>
+      </div>
+      <div style="height:10px;background:var(--border);border-radius:5px;overflow:hidden;display:flex">
+        <div style="width:${aPct}%;background:${d.ac};border-radius:5px 0 0 5px;transition:width 0.8s ease"></div>
+        <div style="flex:1;background:${d.bc};border-radius:0 5px 5px 0"></div>
+      </div>
+    </div>`;
+  }).join('');
+  const cnt={};results.forEach(r=>{if(r.type)cnt[r.type]=(cnt[r.type]||0)+1;});
+  const sorted=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),maxCnt=sorted[0]?.[1]||1;
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('ana-top-types').innerHTML=sorted.slice(0,3).map(([t,c],i)=>`<div class="top-type-card"><div class="top-rank">${medals[i]}</div><div class="top-type-label" style="color:${HERO[t]||'#1A1A2E'}">${t}</div><div class="top-type-name">${NAMES[t]||''}</div><div class="top-type-cnt">${c}명 · ${Math.round(c/total*100)}%</div></div>`).join('');
+  document.getElementById('ana-type-dist').innerHTML=sorted.map(([t,c])=>{const pct=Math.round(c/total*100);return `<div class="type-dist-row"><div class="type-dist-label" style="color:${HERO[t]||'#1A1A2E'}">${t}</div><div class="type-dist-track"><div class="type-dist-fill" style="width:${Math.round(c/maxCnt*100)}%;background:${HERO[t]||'#888'}">${pct>8?pct+'%':''}</div></div><div class="type-dist-cnt">${c}명</div></div>`;}).join('');
+}
+
+window.clearResults=async function(){
+  if(!confirm('모든 검사 결과를 초기화할까요?'))return;
+  showLoading(true);
+  try{const snap=await getDocs(collection(db,'results'));await Promise.all(snap.docs.map(d=>deleteDoc(doc(db,'results',d.id))));results=[];}catch(e){console.error(e);alert('초기화에 실패했어요.');}
+  showLoading(false);renderAnalytics();
+};
+
+loadData();
+</script>
+</body>
+</html>
